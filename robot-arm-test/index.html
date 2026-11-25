@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>แบบทดสอบ ว32292 - การเขียนคำสั่งโปรแกรมควบคุมหุ่นยนต์เบื้องต้น</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          indigo: {
+            DEEP: '#3730A3',
+            deep: '#3730A3',
+          },
+          sage: '#7C9885',
+        },
+        fontFamily: {
+          sans: ['"Sarabun"', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Sarabun', sans-serif; background:#F8F9FA; }
+  /* ป้องกันการคัดลอกข้อความ */
+  body.exam-lock { -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none; }
+  body.exam-lock input, body.exam-lock select, body.exam-lock textarea { -webkit-user-select:text; user-select:text; }
+  .transition-all-fast { transition: all .18s ease; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background:#c7cad1; border-radius:4px; }
+  .option-card:active { transform: scale(0.99); }
+  @keyframes shake { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(2px)} 30%,50%,70%{transform:translateX(-4px)} 40%,60%{transform:translateX(4px)} }
+  .shake { animation: shake .5s; }
+</style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+<!-- ============ SCREEN 1: PRE-EXAM ============ -->
+<div id="screen-preexam" class="min-h-screen flex items-center justify-center px-4 py-10">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-6">
+      <div class="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+        <img src="data:image/jpeg;base64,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" alt="ตราวิทยาลัยเทคนิคกาญจนาภิเษก สมุทรปราการ" class="w-full h-full object-contain">
+      </div>
+      <p class="text-xs font-medium tracking-wide text-sage uppercase mb-1">กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</p>
+      <h1 class="text-xl font-semibold text-slate-900 leading-snug">แบบทดสอบก่อนเรียน–หลังเรียน</h1>
+      <p class="text-sm text-slate-500 mt-1">รหัสวิชา ว32292 &middot; พื้นฐานการเขียนโปรแกรมด้วยภาษาซีและไพทอน<br>เรื่อง การเขียนคำสั่งโปรแกรมควบคุมหุ่นยนต์เบื้องต้น</p>
+      <p class="text-xs text-slate-400 mt-1">ครูผู้สอน: นายศิลป์ชัย สิเด็น</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-6 space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อ-นามสกุล</label>
+        <input id="input-name" type="text" placeholder="เช่น นายสมชาย ใจดี"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-deep/40 focus:border-indigo-deep transition-all-fast text-sm">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">เลขที่</label>
+        <input id="input-no" type="number" min="1" max="60" placeholder="เช่น 12"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-deep/40 focus:border-indigo-deep transition-all-fast text-sm">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">ชั้น/ห้อง</label>
+        <select id="input-level" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-deep/40 focus:border-indigo-deep transition-all-fast text-sm bg-white">
+          <option value="">— เลือกชั้น/ห้อง —</option>
+          <option value="ม.4/1">ม.4/1</option>
+          <option value="ม.4/2">ม.4/2</option>
+          <option value="ม.4/3">ม.4/3</option>
+          <option value="ม.4/4">ม.4/4</option>
+          <option value="ม.4/5">ม.4/5</option>
+          <option value="ม.4/6">ม.4/6</option>
+          <option value="ม.4/7">ม.4/7</option>
+          <option value="ม.4/8">ม.4/8</option>
+          <option value="ม.4/9">ม.4/9</option>
+          <option value="ม.4/10">ม.4/10</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1.5">แบบทดสอบ</label>
+        <select id="input-department" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-deep/40 focus:border-indigo-deep transition-all-fast text-sm bg-white">
+          <option value="">— เลือกแบบทดสอบ —</option>
+          <option value="ก่อนเรียน">แบบทดสอบก่อนเรียน</option>
+          <option value="หลังเรียน">แบบทดสอบหลังเรียน</option>
+        </select>
+      </div>
+
+      <div class="rounded-xl bg-amber-50 border border-amber-200/80 px-4 py-3 text-xs leading-relaxed text-amber-900">
+        <p class="font-semibold mb-1">⚠️ ข้อกำหนดในการสอบ</p>
+        <ul class="list-disc list-inside space-y-0.5">
+          <li>แบบทดสอบ 10 ข้อ แบบเลือกตอบ เวลา 10 นาที</li>
+          <li>ห้ามสลับหน้าจอ เปิดแอปอื่น หรือย่อหน้าต่างระหว่างสอบ</li>
+          <li>ระบบตรวจพบได้สูงสุด 3 ครั้ง ครั้งที่ 3 จะถูก<strong>ปรับตกทันที</strong></li>
+          <li>เมื่อส่งข้อสอบแล้วจะไม่สามารถกลับเข้ามาทำซ้ำได้</li>
+        </ul>
+      </div>
+
+      <button id="btn-start" class="w-full py-3 rounded-xl bg-indigo-deep text-white font-medium text-sm hover:bg-indigo-900 transition-all-fast shadow-sm shadow-indigo-deep/20">
+        เริ่มทำข้อสอบ
+      </button>
+      <p id="start-error" class="hidden text-xs text-red-600 text-center"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: EXAM ============ -->
+<div id="screen-exam" class="hidden min-h-screen pb-28">
+  <div class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+        <span id="progress-label">ข้อ 1 / 10</span>
+        <span id="timer-label" class="font-semibold text-indigo-deep tabular-nums">10:00</span>
+        <span id="answered-label">ตอบแล้ว 0 ข้อ</span>
+      </div>
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-sage transition-all-fast" style="width:10%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-2xl mx-auto px-4 pt-6">
+    <div id="question-container"></div>
+  </div>
+
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center gap-3">
+      <button id="btn-prev" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all-fast disabled:opacity-40 disabled:cursor-not-allowed">
+        ย้อนกลับ
+      </button>
+      <button id="btn-next" class="flex-1 py-2.5 rounded-xl bg-indigo-deep text-white text-sm font-medium hover:bg-indigo-900 transition-all-fast">
+        ถัดไป
+      </button>
+      <button id="btn-submit" class="hidden flex-1 py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:opacity-90 transition-all-fast">
+        ส่งข้อสอบ
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: DONE ============ -->
+<div id="screen-done" class="hidden min-h-screen flex items-center justify-center px-4">
+  <div class="w-full max-w-sm text-center">
+    <div id="done-icon-ok" class="w-16 h-16 mx-auto mb-5 rounded-full bg-sage/10 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-sage" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+      </svg>
+    </div>
+    <div id="done-icon-fail" class="hidden w-16 h-16 mx-auto mb-5 rounded-full bg-red-100 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </div>
+    <p id="done-score" class="hidden text-4xl font-bold text-indigo-deep mb-1"></p>
+    <p id="done-pass" class="hidden text-sm font-semibold mb-3"></p>
+    <h2 id="done-title" class="text-lg font-semibold text-slate-900 mb-2">บันทึกคำตอบเรียบร้อยแล้ว</h2>
+    <p id="done-desc" class="text-sm text-slate-500 leading-relaxed">ระบบตรวจคำตอบเรียบร้อยแล้ว ขอบคุณที่ตั้งใจทำแบบทดสอบ</p>
+  </div>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div id="modal-overlay" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center px-4">
+  <div id="modal-warning" class="hidden bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
+    <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-100 flex items-center justify-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+    </div>
+    <h3 class="font-semibold text-slate-900 mb-1">ตรวจพบการออกจากหน้าสอบ</h3>
+    <p id="modal-warning-text" class="text-sm text-slate-500 mb-4">ระบบตรวจพบว่าท่านสลับหน้าจอหรือออกจากหน้านี้ นี่คือการเตือนครั้งที่ 1 จาก 2 ครั้งที่อนุญาต หากเกิดขึ้นอีกครั้ง ท่านจะถูกปรับตกทันที</p>
+    <button id="modal-warning-close" class="w-full py-2.5 rounded-xl bg-indigo-deep text-white text-sm font-medium hover:bg-indigo-900 transition-all-fast">
+      รับทราบ ทำข้อสอบต่อ
+    </button>
+  </div>
+
+  <div id="modal-confirm-submit" class="hidden bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
+    <h3 class="font-semibold text-slate-900 mb-1">ยืนยันการส่งข้อสอบ</h3>
+    <p id="modal-confirm-text" class="text-sm text-slate-500 mb-4">ท่านตอบแล้ว <span id="confirm-answered-count">0</span> จาก 10 ข้อ เมื่อส่งแล้วจะไม่สามารถแก้ไขคำตอบได้อีก ยืนยันการส่งหรือไม่?</p>
+    <div class="flex gap-3">
+      <button id="modal-confirm-cancel" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all-fast">ยกเลิก</button>
+      <button id="modal-confirm-ok" class="flex-1 py-2.5 rounded-xl bg-indigo-deep text-white text-sm font-medium hover:bg-indigo-900 transition-all-fast">ยืนยันส่ง</button>
+    </div>
+  </div>
+
+  <div id="modal-submitting" class="hidden bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
+    <svg class="animate-spin w-8 h-8 mx-auto mb-3 text-indigo-deep" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+    </svg>
+    <p class="text-sm text-slate-600">กำลังส่งคำตอบ กรุณารอสักครู่...</p>
+  </div>
+</div>
+
+<script>
+/* ===================== CONFIGURATION ===================== */
+// (ไม่บังคับ) วาง URL ของ Google Apps Script Web App เพื่อบันทึกผลลง Google Sheets
+// ถ้าเว้นว่างไว้ ระบบจะแสดงคะแนนให้นักเรียนเห็นทันทีโดยไม่บันทึกผล
+const GAS_WEB_APP_URL = "";
+const MAX_VIOLATIONS = 3;
+const EXAM_DURATION_SECONDS = 10 * 60; // เวลาทำแบบทดสอบ 10 นาที
+const PASS_SCORE = 7;
+const SHUFFLE_QUESTIONS = true;      // สลับลำดับข้อ แต่ละคนได้ลำดับไม่เหมือนกัน
+const SHUFFLE_OPTIONS = true;        // สลับลำดับตัวเลือก ก ข ค ง ในแต่ละข้อ                  // เกณฑ์ผ่านหลังเรียน 7 จาก 10 ข้อ (ร้อยละ 70)
+
+/* ===================== QUESTION DATA ===================== */
+const QUESTIONS = [
+{q:"แกนใดของหุ่นยนต์แขนกลทำหน้าที่เหมือน “เอว” ของมนุษย์", opts:["แกนที่ 1", "แกนที่ 2", "แกนที่ 3", "แกนที่ 6"]},
+{q:"คำสั่งในฟังก์ชัน setup() ทำงานอย่างไร", opts:["ทำงานวนซ้ำตลอดเวลา", "ทำงานครั้งเดียวเมื่อเริ่มต้น", "ทำงานเมื่อกดปุ่มเท่านั้น", "ไม่ทำงาน เป็นคำอธิบาย"]},
+{q:"ปล่อยคันโยกไว้ตรงกลาง PS4.LStickX() อ่านได้ประมาณ 0 ถ้าโยกคันโยกไปทางซ้ายสุด ค่าที่อ่านได้ใกล้ข้อใด", opts:["ประมาณ 0", "ประมาณ -128", "ประมาณ 127", "ประมาณ 4095"]},
+{q:"ต้องการให้แกนที่ 1 หมุนไปทางซ้ายทีละ 5 องศา (มุมเพิ่ม = ซ้าย) ควรเขียนคำสั่งใด", opts:["angle = angle - 5;", "angle = 5;", "angle = angle + 5;", "angle + 5 = angle;"]},
+{q:"เงื่อนไข angle < 180 ในคำสั่ง if มีไว้เพื่ออะไร", opts:["ให้หมุนเร็วขึ้น", "ไม่ให้มุมเกินช่วงที่เซอร์โวหมุนได้", "ให้หมุนไปทางขวา", "ให้อ่านค่าจอยได้"]},
+{q:"มือจับ (Gripper) ของหุ่นยนต์แขนกลเปรียบเสมือนส่วนใดของร่างกาย", opts:["ข้อศอก", "ข้อมือ", "นิ้วมือ", "หัวไหล่"]},
+{q:"ขา SDA ของโมดูล PCA9685 ต้องต่อกับขาใดของ ESP32", opts:["GPIO22", "GPIO21", "GPIO25", "3V3"]},
+{q:"คำสั่งในฟังก์ชัน loop() ทำงานอย่างไร", opts:["ทำงานครั้งเดียวเมื่อเปิดเครื่อง", "ทำงานวนซ้ำไปเรื่อย ๆ", "ทำงานเฉพาะเมื่อโยกจอย", "ทำงานหลังจากปิดเครื่อง"]},
+{q:"ขณะที่ angle = 180 แล้วโยกจอยไปทางซ้ายค้างไว้ แกนที่ 1 จะเป็นอย่างไร", opts:["หมุนไปทางซ้ายต่อ", "หมุนกลับไปทางขวา", "หยุดอยู่ที่ 180 องศา", "กลับไปที่ 0 องศา"]},
+{q:"ถ้าต้องการให้แกนที่ 1 หมุนช้าลงและละเอียดขึ้นขณะโยกจอย ควรปรับโปรแกรมอย่างไร", opts:["เปลี่ยน angle + 5 เป็น angle + 1", "เปลี่ยน angle + 5 เป็น angle + 20", "ลบคำสั่ง delay(100); ออก", "ลบคำสั่ง PS4.begin() ออก"]}
+];
+// เฉลย (ดัชนีตัวเลือก 0=ก 1=ข 2=ค 3=ง): 1.ก 2.ข 3.ข 4.ค 5.ข 6.ค 7.ข 8.ข 9.ค 10.ก
+const ANSWER_KEY = [0, 1, 1, 2, 1, 2, 1, 1, 2, 0];
+const OPT_LABELS = ["ก","ข","ค","ง"];
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ===================== STATE ===================== */
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let violations = 0;
+let examStarted = false;
+let studentInfo = {};
+let forcedFail = false;
+let timeUpFail = false;
+let examStartTime = null;
+let timerInterval = null;
+let lastScore = 0;
+let EXAM = QUESTIONS.map((_,qi)=>({qi, perm: QUESTIONS[qi].opts.map((_,k)=>k)}));
+function shuffled(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildExam(){
+  const order = SHUFFLE_QUESTIONS ? shuffled(QUESTIONS.map((_,i)=>i)) : QUESTIONS.map((_,i)=>i);
+  EXAM = order.map(qi=>{ const base = QUESTIONS[qi].opts.map((_,k)=>k); return {qi, perm: SHUFFLE_OPTIONS ? shuffled(base) : base}; });
+}
+let remainingSeconds = EXAM_DURATION_SECONDS;
+
+/* ===================== ELEMENTS ===================== */
+const $ = id => document.getElementById(id);
+const screenPre = $('screen-preexam');
+const screenExam = $('screen-exam');
+const screenDone = $('screen-done');
+const overlay = $('modal-overlay');
+
+/* ===================== RENDERING ===================== */
+function renderQuestion(){
+  const ex = EXAM[current];
+  const item = { q: QUESTIONS[ex.qi].q, opts: ex.perm.map(k=>QUESTIONS[ex.qi].opts[k]) };
+  const container = $('question-container');
+  container.innerHTML = `
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 mb-4">
+      <p class="text-xs font-medium text-sage mb-2">ข้อ ${current+1}</p>
+      <p class="text-base font-medium text-slate-900 leading-relaxed mb-5">${esc(item.q)}</p>
+      <div class="space-y-2.5" id="options-list"></div>
+    </div>`;
+  const list = $('options-list');
+  item.opts.forEach((opt, i)=>{
+    const selected = answers[current] === i;
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.className = `option-card w-full text-left px-4 py-3 rounded-xl border transition-all-fast flex items-start gap-3 text-sm ${selected ? 'border-indigo-deep bg-indigo-deep/5' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`;
+    div.innerHTML = `
+      <span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${selected ? 'bg-indigo-deep text-white' : 'bg-slate-100 text-slate-500'}">${OPT_LABELS[i]}</span>
+      <span class="${selected ? 'text-indigo-deep font-medium' : 'text-slate-700'}">${esc(opt)}</span>`;
+    div.addEventListener('click', ()=>{ answers[current] = i; renderQuestion(); updateProgress(); });
+    list.appendChild(div);
+  });
+  $('btn-prev').disabled = current === 0;
+  const isLast = current === QUESTIONS.length - 1;
+  $('btn-next').classList.toggle('hidden', isLast);
+  $('btn-submit').classList.toggle('hidden', !isLast);
+}
+
+function updateProgress(){
+  const answeredCount = answers.filter(a=>a!==null).length;
+  $('progress-label').textContent = `ข้อ ${current+1} / ${QUESTIONS.length}`;
+  $('answered-label').textContent = `ตอบแล้ว ${answeredCount} ข้อ`;
+  $('progress-bar').style.width = `${((current+1)/QUESTIONS.length)*100}%`;
+}
+
+/* ===================== NAVIGATION ===================== */
+$('btn-next').addEventListener('click', ()=>{
+  if(current < QUESTIONS.length - 1){ current++; renderQuestion(); updateProgress(); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+$('btn-prev').addEventListener('click', ()=>{
+  if(current > 0){ current--; renderQuestion(); updateProgress(); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+
+/* ===================== START EXAM ===================== */
+$('btn-start').addEventListener('click', ()=>{
+  const name = $('input-name').value.trim();
+  const level = $('input-level').value;
+  const department = $('input-department').value;
+  const studentNo = $('input-no').value.trim();
+  if(!name || !studentNo || !level || !department){
+    $('start-error').textContent = 'กรุณากรอกข้อมูลให้ครบทุกช่องก่อนเริ่มทำข้อสอบ';
+    $('start-error').classList.remove('hidden');
+    return;
+  }
+  studentInfo = { name, studentNo, level, department };
+  buildExam();
+  screenPre.classList.add('hidden');
+  screenExam.classList.remove('hidden');
+  examStarted = true;
+  examStartTime = Date.now();
+  document.body.classList.add('exam-lock');
+  renderQuestion();
+  updateProgress();
+  startTimer();
+});
+
+/* ===================== TIMER ===================== */
+function formatTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = Math.floor(sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+function startTimer(){
+  $('timer-label').textContent = formatTime(remainingSeconds);
+  timerInterval = setInterval(()=>{
+    remainingSeconds--;
+    $('timer-label').textContent = formatTime(remainingSeconds);
+    if(remainingSeconds <= 60){ $('timer-label').classList.add('text-red-600'); $('timer-label').classList.remove('text-indigo-deep'); }
+    if(remainingSeconds <= 0){
+      clearInterval(timerInterval);
+      timeUpFail = true;
+      submitExam(false);
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+}
+function getElapsedSeconds(){
+  return examStartTime ? Math.round((Date.now() - examStartTime) / 1000) : 0;
+}
+
+/* ===================== COPY PROTECTION ===================== */
+document.addEventListener('contextmenu', (e)=>{ if(examStarted) e.preventDefault(); });
+document.addEventListener('keydown', (e)=>{
+  if(!examStarted) return;
+  const key = e.key ? e.key.toLowerCase() : '';
+  const isCopy = (e.ctrlKey || e.metaKey) && key === 'c';
+  const isViewSource = (e.ctrlKey || e.metaKey) && key === 'u';
+  const isDevTools = key === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'));
+  if(isCopy || isViewSource || isDevTools){ e.preventDefault(); }
+});
+document.addEventListener('copy', (e)=>{ if(examStarted) e.preventDefault(); });
+
+/* ===================== ANTI-CHEATING ===================== */
+function showWarningModal(){
+  overlay.classList.remove('hidden');
+  $('modal-warning').classList.remove('hidden');
+  $('modal-warning-text').textContent =
+    `ระบบตรวจพบว่าท่านสลับหน้าจอหรือออกจากหน้านี้ นี่คือการเตือนครั้งที่ ${violations} จาก ${MAX_VIOLATIONS - 1} ครั้งที่อนุญาต หากเกิดขึ้นอีกครั้งท่านจะถูกปรับตกทันที`;
+}
+$('modal-warning-close').addEventListener('click', ()=>{
+  overlay.classList.add('hidden');
+  $('modal-warning').classList.add('hidden');
+});
+
+function registerViolation(){
+  if(!examStarted || forcedFail) return;
+  violations++;
+  if(violations >= MAX_VIOLATIONS){
+    forcedFail = true;
+    submitExam(true);
+  } else {
+    showWarningModal();
+  }
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) registerViolation();
+});
+window.addEventListener('blur', ()=>{
+  // small delay to avoid false positives from clicking into modal/devtools opening momentarily
+  setTimeout(()=>{ if(document.hidden || !document.hasFocus()) registerViolation(); }, 50);
+});
+
+/* ===================== SUBMIT ===================== */
+$('btn-submit').addEventListener('click', ()=>{
+  $('confirm-answered-count').textContent = answers.filter(a=>a!==null).length;
+  overlay.classList.remove('hidden');
+  $('modal-confirm-submit').classList.remove('hidden');
+});
+$('modal-confirm-cancel').addEventListener('click', ()=>{
+  overlay.classList.add('hidden');
+  $('modal-confirm-submit').classList.add('hidden');
+});
+$('modal-confirm-ok').addEventListener('click', ()=>{
+  $('modal-confirm-submit').classList.add('hidden');
+  submitExam(false);
+});
+
+function submitExam(isForcedFail){
+  examStarted = false;
+  stopTimer();
+  overlay.classList.remove('hidden');
+  Object.values(document.querySelectorAll('#modal-overlay > div')).forEach(el=>el.classList.add('hidden'));
+  $('modal-submitting').classList.remove('hidden');
+
+  // แปลงคำตอบกลับเป็นลำดับข้อและตัวเลือกตามต้นฉบับ (ข้อ 1–10 ตามแผน)
+  const original = new Array(QUESTIONS.length).fill(null);
+  EXAM.forEach((ex,p)=>{ if(answers[p] !== null) original[ex.qi] = ex.perm[answers[p]]; });
+  const score = original.reduce((s,a,i)=> s + (a === ANSWER_KEY[i] ? 1 : 0), 0);
+  lastScore = score;
+  const payload = {
+    name: studentInfo.name,
+    studentNo: studentInfo.studentNo,
+    testType: studentInfo.department,
+    score: isForcedFail ? 0 : score,
+    total: QUESTIONS.length,
+    level: studentInfo.level,
+    department: studentInfo.department,
+    forcedFail: isForcedFail,
+    violations: violations,
+    answers: original.map(a => a === null ? "" : OPT_LABELS[a]),
+    timeUsedSeconds: getElapsedSeconds(),
+    timestamp: new Date().toISOString()
+  };
+
+  if(!GAS_WEB_APP_URL){ finishExam(isForcedFail); return; }
+  fetch(GAS_WEB_APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // ใช้ text/plain เพื่อเลี่ยง CORS preflight กับ Apps Script
+    body: JSON.stringify(payload)
+  })
+  .then(()=> finishExam(isForcedFail))
+  .catch(()=> finishExam(isForcedFail)); // แม้ fetch error (เช่นโดน CORS บล็อกการอ่านผล) ให้ถือว่าจบการสอบ เพราะ no-cors ก็ส่งถึงปลายทางแล้ว
+}
+
+function finishExam(isForcedFail){
+  overlay.classList.add('hidden');
+  screenExam.classList.add('hidden');
+  screenDone.classList.remove('hidden');
+  document.body.classList.remove('exam-lock');
+  if(!isForcedFail){
+    $('done-score').textContent = `${lastScore} / ${QUESTIONS.length} คะแนน`;
+    $('done-score').classList.remove('hidden');
+    if(studentInfo.department === 'หลังเรียน'){
+      const pass = lastScore >= PASS_SCORE;
+      $('done-pass').textContent = pass ? `ผ่านเกณฑ์ (ถูก ${PASS_SCORE} ข้อขึ้นไป)` : `ยังไม่ผ่านเกณฑ์ (ต้องถูก ${PASS_SCORE} ข้อขึ้นไป)`;
+      $('done-pass').className = 'text-sm font-semibold mb-3 ' + (pass ? 'text-green-600' : 'text-red-600');
+    } else {
+      $('done-pass').textContent = 'แบบทดสอบก่อนเรียน (ไม่มีผลต่อคะแนน)';
+      $('done-pass').className = 'text-sm font-semibold mb-3 text-slate-500';
+    }
+  }
+  if(isForcedFail){
+    $('done-icon-ok').classList.add('hidden');
+    $('done-icon-fail').classList.remove('hidden');
+    $('done-title').textContent = 'การสอบถูกยุติ';
+    $('done-desc').textContent = 'ระบบตรวจพบการออกจากหน้าสอบเกินจำนวนครั้งที่กำหนด คำตอบของท่านถูกบันทึกพร้อมสถานะไม่ผ่านการสอบ กรุณาติดต่อผู้สอนหากมีข้อสงสัย';
+  } else if(timeUpFail){
+    $('done-title').textContent = 'หมดเวลาทำข้อสอบ';
+    $('done-desc').textContent = 'ระบบส่งคำตอบให้อัตโนมัติเมื่อหมดเวลา ข้อที่ยังไม่ได้ตอบจะไม่ได้คะแนน';
+  }
+}
+
+/* ป้องกันการปิด/รีเฟรชหน้าเผลอระหว่างสอบ */
+window.addEventListener('beforeunload', (e)=>{
+  if(examStarted){ e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>
