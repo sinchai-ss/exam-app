@@ -521,6 +521,7 @@ function startTimer(){
   timerInterval = setInterval(()=>{
     remainingSeconds = Math.max(0, EXAM_DURATION_SECONDS - Math.round((Date.now() - examStartTime)/1000));
     paintTimer();
+    if(examStarted && !document.hidden) saveLock({ leftAt: Date.now() }); // heartbeat: เวลาล่าสุดที่ยังอยู่หน้าสอบ (ใช้แยกรีเฟรชกับปิดหน้าไปนาน แม้ pagehide ไม่ทำงาน)
     if(remainingSeconds <= 0){
       clearInterval(timerInterval);
       timeUpFail = true;
