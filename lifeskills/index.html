@@ -470,6 +470,12 @@ $('btn-start').addEventListener('click', ()=>{
 
 /* เปิดหน้าใหม่: ถ้าเคยส่งแล้วห้ามทำซ้ำ / ถ้าสอบค้างไว้ให้ทำต่อและนับเป็นการออกจากหน้า 1 ครั้ง */
 function resumeIfLocked(){
+  // ครูล้างล็อกบนเครื่องนี้ได้ด้วย ?reset=lifeskills2569 (ใช้ตอนทดสอบ หรือเครื่องนักเรียนมีปัญหาจริง)
+  if(new URLSearchParams(location.search).get('reset') === 'lifeskills2569'){
+    try { localStorage.removeItem(LOCK_KEY); } catch(e){}
+    history.replaceState(null, '', location.pathname);
+    return;
+  }
   const lock = loadLock();
   if(!lock || !lock.studentInfo) return;
   if(lock.submitted){
