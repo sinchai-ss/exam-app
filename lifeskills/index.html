@@ -496,7 +496,10 @@ function resumeIfLocked(){
   remainingSeconds = Math.max(0, EXAM_DURATION_SECONDS - Math.round((Date.now() - examStartTime)/1000));
   enterExam();
   if(remainingSeconds <= 0){ stopTimer(); timeUpFail = true; submitExam(false); return; }
-  registerViolation('ปิดหรือรีเฟรชหน้าสอบ');
+  // กดรีเฟรช = อยู่หน้าเดิม ไม่นับ; แต่ถ้าปิดหน้าไปนานเกิน 15 วินาที (เช่น ปิดแท็บไปเปิดเว็บอื่นแล้วค่อยกลับมา) นับ 1 ครั้ง
+  const awayMs = lock.leftAt ? Date.now() - lock.leftAt : Infinity;
+  saveLock({ leftAt: null });
+  if(awayMs > 15000) registerViolation('ปิดหน้าสอบแล้วเปิดใหม่');
 }
 
 /* ===================== TIMER ===================== */
@@ -583,7 +586,7 @@ let isAway = false; // true ระหว่างที่ผู้สอบอ�
 
 // รีเฟรช/ปิดหน้า: ตอนหน้ากำลังปิด เบราว์เซอร์ส่งสัญญาณ 'ออกจากหน้า' ด้วย ห้ามนับตรงนั้น (ไปนับครั้งเดียวตอนเปิดกลับมา)
 let unloading = false;
-window.addEventListener('pagehide', ()=>{ unloading = true; });
+window.addEventListener('pagehide', ()=>{ unloading = true; if(examStarted) saveLock({ leftAt: Date.now() }); });
 
 function registerViolation(reason, isLeave){
   if(!examStarted || forcedFail) return;
