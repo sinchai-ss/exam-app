@@ -40,6 +40,9 @@
   .option-card:active { transform: scale(0.99); }
   @keyframes shake { 10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(2px)} 30%,50%,70%{transform:translateX(-4px)} 40%,60%{transform:translateX(4px)} }
   .shake { animation: shake .5s; }
+  /* ซ่อนข้อสอบทันทีเมื่อหน้าเสียโฟกัส (ดึงแถบแจ้งเตือน/เมนูลัดเพื่อแคปจอ, สลับแอป) */
+  body.shield #question-container { filter: blur(14px); opacity: .25; }
+  body.shield #question-container * { visibility: hidden; }
 </style>
 </head>
 <body class="min-h-screen text-slate-800">
@@ -619,6 +622,12 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden) registerViolation('สลับหน้าจอหรือออกจากหน้าสอบ', true);
   else isAway = false; // กลับมาที่หน้าสอบแล้ว
 });
+function shieldOn(){ if(examStarted) document.body.classList.add('shield'); }
+function shieldOff(){ document.body.classList.remove('shield'); }
+document.addEventListener('visibilitychange', ()=>{ document.hidden ? shieldOn() : (document.hasFocus() && shieldOff()); });
+window.addEventListener('blur', shieldOn);
+window.addEventListener('focus', ()=>{ if(!document.hidden) shieldOff(); });
+window.addEventListener('pagehide', shieldOn);
 window.addEventListener('blur', ()=>{
   // หน่วงเล็กน้อยกันการนับผิดจากการคลิกในหน้าเอง
   setTimeout(()=>{ if(document.hidden || !document.hasFocus()) registerViolation('สลับหน้าจอหรือออกจากหน้าสอบ', true); }, 300);
