@@ -228,6 +228,18 @@
     </div>
   </div>
 
+  <div id="modal-teacher" class="hidden bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
+    <h3 class="font-semibold text-slate-900 mb-1">สำหรับครูผู้สอน</h3>
+    <p class="text-sm text-slate-500 mb-3">ใส่รหัสเพื่อปลดล็อกเครื่องนี้ให้เริ่มสอบใหม่</p>
+    <input id="teacher-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"
+      class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center tracking-[0.4em] text-lg mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-deep/40">
+    <p id="teacher-msg" class="text-xs text-red-600 h-4 mb-2"></p>
+    <div class="flex gap-3">
+      <button id="teacher-cancel" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-600">ยกเลิก</button>
+      <button id="teacher-ok" class="flex-1 py-2.5 rounded-xl bg-indigo-deep text-white text-sm font-medium">ปลดล็อก</button>
+    </div>
+  </div>
+
   <div id="modal-submitting" class="hidden bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
     <svg class="animate-spin w-8 h-8 mx-auto mb-3 text-indigo-deep" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -472,12 +484,6 @@ $('btn-start').addEventListener('click', ()=>{
 
 /* เปิดหน้าใหม่: ถ้าเคยส่งแล้วห้ามทำซ้ำ / ถ้าสอบค้างไว้ให้ทำต่อและนับเป็นการออกจากหน้า 1 ครั้ง */
 function resumeIfLocked(){
-  // ครูล้างล็อกบนเครื่องนี้ได้ด้วย ?reset=lifeskills2569 (ใช้ตอนทดสอบ หรือเครื่องนักเรียนมีปัญหาจริง)
-  if(new URLSearchParams(location.search).get('reset') === 'lifeskills2569'){
-    try { localStorage.removeItem(LOCK_KEY); } catch(e){}
-    history.replaceState(null, '', location.pathname);
-    return;
-  }
   const lock = loadLock();
   if(!lock || !lock.studentInfo) return;
   if(lock.submitted){
@@ -709,6 +715,49 @@ function finishExam(isForcedFail){
 /* ป้องกันการปิด/รีเฟรชหน้าเผลอระหว่างสอบ (Safari บน iPad/iPhone ไม่รองรับ แต่ระบบล็อกด้านบนช่วยแทน) */
 window.addEventListener('beforeunload', (e)=>{
   if(examStarted){ e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ===================== TEACHER UNLOCK =====================
+   แตะตราวิทยาลัย (หน้าแรก) หรือไอคอน (หน้าส่งแล้ว) 5 ครั้งภายใน 3 วินาที -> ช่องใส่รหัส
+   รหัสตรวจที่ Apps Script (ไม่มีรหัสอยู่ในหน้าเว็บ) */
+let tapCount = 0, tapTimer = null, pinTries = 0;
+function teacherTap(){
+  if(examStarted) return;
+  tapCount++;
+  clearTimeout(tapTimer); tapTimer = setTimeout(()=>{ tapCount = 0; }, 3000);
+  if(tapCount >= 5){ tapCount = 0; openTeacher(); }
+}
+function openTeacher(){
+  overlay.classList.remove('hidden');
+  Object.values(document.querySelectorAll('#modal-overlay > div')).forEach(el=>el.classList.add('hidden'));
+  $('modal-teacher').classList.remove('hidden');
+  $('teacher-pin').value = ''; $('teacher-msg').textContent = '';
+  setTimeout(()=>$('teacher-pin').focus(), 50);
+}
+function closeTeacher(){ overlay.classList.add('hidden'); $('modal-teacher').classList.add('hidden'); }
+document.querySelector('#screen-preexam img').addEventListener('click', teacherTap);
+$('done-icon-ok').addEventListener('click', teacherTap);
+$('done-icon-fail').addEventListener('click', teacherTap);
+$('teacher-cancel').addEventListener('click', closeTeacher);
+$('teacher-pin').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('teacher-ok').click(); });
+$('teacher-ok').addEventListener('click', async ()=>{
+  const pin = $('teacher-pin').value.trim();
+  if(!pin) return;
+  if(pinTries >= 5){ $('teacher-msg').textContent = 'ใส่ผิดหลายครั้ง กรุณารีเฟรชหน้าแล้วลองใหม่'; return; }
+  $('teacher-ok').disabled = true; $('teacher-msg').textContent = 'กำลังตรวจสอบ...';
+  try {
+    const r = await fetch(GAS_WEB_APP_URL + '?pin=' + encodeURIComponent(pin), { cache: 'no-store' }).then(r=>r.json());
+    if(r && r.valid){
+      try { localStorage.removeItem(LOCK_KEY); } catch(e){}
+      location.replace(location.pathname);
+      return;
+    }
+    pinTries++;
+    $('teacher-msg').textContent = (r && r.blocked) ? 'ระบบล็อกชั่วคราว ลองใหม่ใน 10 นาที' : 'รหัสไม่ถูกต้อง';
+  } catch(e){
+    $('teacher-msg').textContent = 'เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ต';
+  }
+  $('teacher-ok').disabled = false;
 });
 
 resumeIfLocked(); // เรียกท้ายสุดหลังประกาศตัวแปรทั้งหมด
