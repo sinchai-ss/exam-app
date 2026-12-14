@@ -622,6 +622,27 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden) registerViolation('สลับหน้าจอหรือออกจากหน้าสอบ', true);
   else isAway = false; // กลับมาที่หน้าสอบแล้ว
 });
+/* ===== ท่าทางแคปจอบนมือถือ/แท็บเล็ตที่เว็บตรวจได้ =====
+   - ปัดลง 3 นิ้ว (Xiaomi/OPPO/vivo/realme/Samsung บางรุ่น) -> นิ้วแตะจอ ≥3 นิ้วพร้อมกัน
+   - Apple Pencil ปัดจากมุมล่างของ iPad -> ปากกาเริ่มที่มุมจอ
+   ซ่อนข้อสอบทันทีตั้งแต่นิ้วแตะ (ก่อนระบบแคปเสร็จ) แล้วนับเป็นการฝ่าฝืน */
+let gestureShieldTimer = null;
+function gestureShield(reason){
+  if(!examStarted) return;
+  document.body.classList.add('shield');
+  clearTimeout(gestureShieldTimer);
+  gestureShieldTimer = setTimeout(()=>{ if(document.hasFocus() && !document.hidden) document.body.classList.remove('shield'); }, 1500);
+  registerViolation(reason);
+}
+document.addEventListener('touchstart', (e)=>{
+  if(e.touches && e.touches.length >= 3){ e.preventDefault(); gestureShield('ใช้ท่าทางแคปหน้าจอ (แตะ 3 นิ้ว)'); }
+}, { passive: false, capture: true });
+document.addEventListener('pointerdown', (e)=>{
+  if(e.pointerType !== 'pen') return;
+  const m = 48, w = window.innerWidth, h = window.innerHeight;
+  if(e.clientY > h - m && (e.clientX < m || e.clientX > w - m)) gestureShield('ใช้ปากกาแคปหน้าจอ');
+}, { capture: true });
+
 function shieldOn(){ if(examStarted) document.body.classList.add('shield'); }
 function shieldOff(){ document.body.classList.remove('shield'); }
 document.addEventListener('visibilitychange', ()=>{ document.hidden ? shieldOn() : (document.hasFocus() && shieldOff()); });
