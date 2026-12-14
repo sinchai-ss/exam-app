@@ -581,8 +581,13 @@ const VIOLATION_COOLDOWN_MS = 1500;
 let lastViolationAt = 0;
 let isAway = false; // true ระหว่างที่ผู้สอบออกไปจากหน้า จนกว่าจะกลับมา
 
+// รีเฟรช/ปิดหน้า: ตอนหน้ากำลังปิด เบราว์เซอร์ส่งสัญญาณ 'ออกจากหน้า' ด้วย ห้ามนับตรงนั้น (ไปนับครั้งเดียวตอนเปิดกลับมา)
+let unloading = false;
+window.addEventListener('pagehide', ()=>{ unloading = true; });
+
 function registerViolation(reason, isLeave){
   if(!examStarted || forcedFail) return;
+  if(isLeave && unloading) return;
   const now = Date.now();
   if(isLeave && isAway) return;                              // ยังไม่กลับมาหน้าสอบ = เหตุการณ์เดิม
   if(now - lastViolationAt < VIOLATION_COOLDOWN_MS) return;  // เกิดซ้ำในช่วงสั้น ๆ
